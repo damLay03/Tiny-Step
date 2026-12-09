@@ -10,6 +10,7 @@ Obstacle::Obstacle(ObstacleType t) {
 	widthFrame = 0;
 	heightFrame = 0;
 	type = t;
+	creature = NONE_CREATURE;
 	anim_timer.start();
 }
 
@@ -114,7 +115,7 @@ void Obstacle::show(SDL_Renderer* des)
 	SDL_RenderCopy(des, mTexture, currentClip, &rendQuad);
 }
 
-void Obstacle::doObstacle(Map& gMap, Player playerData)
+void Obstacle::doObstacle(Map& gMap, const Player& playerData)
 {
 	if (type == STATIC) {
 		xVal = 0;

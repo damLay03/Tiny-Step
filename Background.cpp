@@ -4,7 +4,7 @@ Background::~Background() {
 	clean();
 }
 
-void Background::scroll(SDL_Renderer* screen, Player playerData)
+void Background::scroll(SDL_Renderer* screen, const Player& playerData)
 {
 	mX -= playerData.getXVal() / 6;
 	if (mX <= -SCREEN_WIDTH) {

@@ -24,12 +24,14 @@ void Player::reset()
 	onGround = false;
 	mapX = 0;
 	mapY = 0;
+	loadedStatus = -1;
 	anim_timer.start();
 }
 
 bool Player::loadFromFile(std::string path, SDL_Renderer* screen)
 {
 	bool ret = Texture::loadFromFile(path, screen);
+	loadedStatus = ret ? status : -1;
 	if (ret) {
 		if (status == RUN || status == ATTACK){ widthFrame = rect.w / SIX_FRAME; }
 		else if (status == JUMP) { widthFrame = rect.w / TWO_FRAME; }
@@ -67,7 +69,7 @@ void Player::setClips()
 void Player::show(SDL_Renderer* des)
 {
 	if (status == RUN) {
-		loadFromFile("Materials/Textures/Player/Meo_Run.png", des);
+		if (loadedStatus != RUN) { loadFromFile("Materials/Textures/Player/Meo_Run.png", des); }
 		if (anim_timer.get_ticks() >= ANIM_DELAY) {
 			frame++;
 			if (frame >= SIX_FRAME) {
@@ -77,11 +79,11 @@ void Player::show(SDL_Renderer* des)
 		}
 	}
 	else if (status == JUMP) {
-		loadFromFile("Materials/Textures/Player/Meo_Jump.png", des);
+		if (loadedStatus != JUMP) { loadFromFile("Materials/Textures/Player/Meo_Jump.png", des); }
 		frame = yVal < 0 ? 0 : 1;
 	}
 	else if (status == ATTACK) {
-		loadFromFile("Materials/Textures/Player/Meo_Attack.png", des);
+		if (loadedStatus != ATTACK) { loadFromFile("Materials/Textures/Player/Meo_Attack.png", des); }
 		if (anim_timer.get_ticks() >= ANIM_DELAY) {
 			frame++;
 			if (frame >= SIX_FRAME) {

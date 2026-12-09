@@ -15,7 +15,8 @@ enum Creature {
 	FROG,
 	HYENA,
 	PENGU,
-	DINO
+	DINO,
+	NONE_CREATURE
 };
 
 class Obstacle : public Texture
@@ -33,12 +34,12 @@ public:
 	float getYPos() const { return yPos; }
 	int getWidthFrame() const { return widthFrame; }
 	int getHeightFrame() const { return heightFrame; }
-	int getType() { return type; }
-	int getCreature() { return creature; }
+	int getType() const { return type; }
+	int getCreature() const { return creature; }
 	void SetClip();
 	bool loadFromFile(std::string path, SDL_Renderer* screen);
 	void show(SDL_Renderer* des);
-	void doObstacle(Map& gMap, Player playerData);
+	void doObstacle(Map& gMap, const Player& playerData);
 	void checkToMap(Map& gMap);
 
 private:

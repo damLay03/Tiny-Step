@@ -16,6 +16,9 @@ Texture::~Texture()
 
 bool Texture::loadFromFile(std::string path, SDL_Renderer* screen)
 {
+	//giai phong texture cu truoc khi load texture moi (tranh leak)
+	clean();
+
 	SDL_Texture* newTexture = nullptr;
 	SDL_Surface* loadedSurface = IMG_Load(path.c_str());
 	if (loadedSurface != nullptr) {

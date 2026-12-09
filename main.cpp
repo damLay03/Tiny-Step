@@ -92,6 +92,14 @@ void addBackgroundList() {
 	backgroundList.push_back(&WBackground);
 }
 
+//giai phong toan bo obstacle trong list
+void clearObstacles(std::vector<Obstacle*>& listObstacle) {
+	for (Obstacle* o : listObstacle) {
+		delete o; //destructor tu goi clean()
+	}
+	listObstacle.clear();
+}
+
 //load hang loat obstacle vao list
 void spawnObstacle(std::vector<Obstacle*>& listObstacle, int pickBySeason) {
 
@@ -191,6 +199,16 @@ bool loadMedia() {
 }
 
 void close() {
+	//giai phong obstacle
+	clearObstacles(obstacleList);
+
+	//giai phong font
+	if (fontTime != nullptr) {
+		TTF_CloseFont(fontTime);
+		fontTime = nullptr;
+	}
+	gText.clean();
+
 	//giai phong texture
 	NBackground.clean();
 	ABackground.clean();
@@ -204,7 +222,9 @@ void close() {
 	gWindow = nullptr;
 
 	//quit SDL
+	Mix_CloseAudio();
 	Mix_Quit();
+	TTF_Quit();
 	IMG_Quit();
 	SDL_Quit();
 }
@@ -217,6 +237,9 @@ int main(int argc, char* argv[])
 	if (!loadMedia()) {
 		printf("Unable to load media\n");
 	}
+
+	//season cua tile map dang load (-1 = chua load)
+	int loadedSeason = -1;
 
 	bool quit = false;
 	while (!quit) {
@@ -232,7 +255,7 @@ int main(int argc, char* argv[])
 		Uint32 score = 0;
 
 		//reset
-		obstacleList.clear();
+		clearObstacles(obstacleList);
 		gPlayer.reset();
 		gMap.reset();
 
@@ -263,7 +286,10 @@ int main(int argc, char* argv[])
 			if (backgroundList[bgIndex] == &NBackground) {
 
 				//load normal tiles
-				gMap.loadTilesNormal(gRenderer);
+				if (loadedSeason != 1) {
+					gMap.loadTilesNormal(gRenderer);
+					loadedSeason = 1;
+				}
 
 				//tao obstacle vo han
 				if (gameTimer.get_ticks() - lastSpawnTime >= spawnInterval) {
@@ -274,7 +300,10 @@ int main(int argc, char* argv[])
 			else if (backgroundList[bgIndex] == &ABackground) {
 
 				//load autumn tiles
-				gMap.loadTilesAutumn(gRenderer);
+				if (loadedSeason != 2) {
+					gMap.loadTilesAutumn(gRenderer);
+					loadedSeason = 2;
+				}
 
 				//tao obstacle vo han
 				if (gameTimer.get_ticks() - lastSpawnTime >= spawnInterval) {
@@ -290,7 +319,10 @@ int main(int argc, char* argv[])
 			else if (backgroundList[bgIndex] == &WBackground) {
 
 				//load winter tiles
-				gMap.loadTilesWinter(gRenderer);
+				if (loadedSeason != 3) {
+					gMap.loadTilesWinter(gRenderer);
+					loadedSeason = 3;
+				}
 
 				//tao obstacle vo han
 				if (gameTimer.get_ticks() - lastSpawnTime >= spawnInterval) {
@@ -341,8 +373,7 @@ int main(int argc, char* argv[])
 
 					//khong va cham
 					if (gObstacle->getCreature() != DINO) {
-						if (gObstacle->getXPos() + gObstacle->getWidthFrame() < 0) {
-							gObstacle->clean();
+						if (gObstacle->getXPos() + gObstacle->getWidthFrame() < mapData.startX) {
 							delete gObstacle;
 							obstacleList.erase(obstacleList.begin() + i);
 							i--;
@@ -350,7 +381,6 @@ int main(int argc, char* argv[])
 					}
 					else {
 						if (gObstacle->getXPos() + gObstacle->getWidthFrame() > gPlayer.getXPos() + SCREEN_WIDTH) {
-							gObstacle->clean();
 							delete gObstacle;
 							obstacleList.erase(obstacleList.begin() + i);
 							i--;
@@ -407,6 +437,7 @@ int main(int argc, char* argv[])
 						waitRestart = false;
 					}
 				}
+				SDL_Delay(16); //tranh vong lap chiem 100% CPU
 			}
 		}
 	}

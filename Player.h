@@ -27,11 +27,11 @@ public:
 	void setXVal(float x) { xVal = x; }
 	int getWidthFrame() const { return widthFrame; }
 	int getHeightFrame() const { return heightFrame; }
-	float getXPos() { return xPos; }
-	float getYPos() { return yPos; }
-	float getXVal() { return xVal; }
-	float getYVal() { return yVal; }
-	int getStatus() { return status; }
+	float getXPos() const { return xPos; }
+	float getYPos() const { return yPos; }
+	float getXVal() const { return xVal; }
+	float getYVal() const { return yVal; }
+	int getStatus() const { return status; }
 
 private:
 
@@ -71,4 +71,7 @@ private:
 
 	//chuyen dong
 	ImpTimer anim_timer;
+
+	//trang thai ung voi texture dang load (-1 = chua load)
+	int loadedStatus;
 };

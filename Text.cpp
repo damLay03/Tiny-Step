@@ -15,6 +15,9 @@ Text::~Text()
 
 bool Text::loadFromRenderText(TTF_Font* font, SDL_Renderer* screen)
 {
+	//giai phong texture cu truoc khi tao texture moi (tranh leak)
+	clean();
+
 	SDL_Surface* textSurface = TTF_RenderText_Solid(font, strVal.c_str(), textColor);
 	if (textSurface) {
 		texture = SDL_CreateTextureFromSurface(screen, textSurface);
