@@ -1,5 +1,9 @@
 #include "GameConfig.h"
 
+SDL_Window* gWindow = nullptr;
+SDL_Renderer* gRenderer = nullptr;
+SDL_Event gEvent;
+
 bool SDLCommonFunc::checkCollision(const SDL_Rect& a, const SDL_Rect& b)
 {
 	int leftA = a.x;

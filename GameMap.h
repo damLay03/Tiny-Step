@@ -13,13 +13,12 @@ public:
 class GameMap
 {
 public:
-	GameMap() { ; }
+	GameMap() { gMap.fileName = nullptr; }
 	~GameMap() { ; }
 	void reset();
 	bool loadMap(const char* name);
-	bool loadTilesNormal(SDL_Renderer* screen);
-	bool loadTilesAutumn(SDL_Renderer* screen);
-	bool loadTilesWinter(SDL_Renderer* screen);
+	bool loadTiles(SDL_Renderer* screen, const char* folder);
+	void clean();
 	void drawMap(SDL_Renderer* screen);
 	Map getMap() const { return gMap; }
 	void setMap(Map& mapData) { gMap = mapData; }

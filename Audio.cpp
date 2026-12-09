@@ -7,13 +7,10 @@ Audio::Audio(const std::string& path, AudioType type) {
 }
 
 Audio::~Audio() {
-    if (chunk) Mix_FreeChunk(chunk);
-    if (music) Mix_FreeMusic(music);
+    free();
 }
 
-bool Audio::load(const std::string& path, AudioType t) {
-    type = t;
-
+void Audio::free() {
     if (chunk) {
         Mix_FreeChunk(chunk);
         chunk = nullptr;
@@ -22,6 +19,11 @@ bool Audio::load(const std::string& path, AudioType t) {
         Mix_FreeMusic(music);
         music = nullptr;
     }
+}
+
+bool Audio::load(const std::string& path, AudioType t) {
+    type = t;
+    free();
 
     if (type == AudioType::SOUND) {
         chunk = Mix_LoadWAV(path.c_str());

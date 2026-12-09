@@ -37,6 +37,7 @@ public:
 	int getType() const { return type; }
 	int getCreature() const { return creature; }
 	void SetClip();
+	SDL_Rect getCurrentClip() const { return frameClip[frame]; }
 	bool loadFromFile(std::string path, SDL_Renderer* screen);
 	void show(SDL_Renderer* des);
 	void doObstacle(Map& gMap, const Player& playerData);

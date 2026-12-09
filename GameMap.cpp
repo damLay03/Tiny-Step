@@ -12,7 +12,9 @@ void GameMap::reset() {
 		}
 	}
 
-	loadMap(gMap.fileName);
+	if (gMap.fileName != nullptr) {
+		loadMap(gMap.fileName);
+	}
 }
 
 
@@ -22,8 +24,12 @@ bool GameMap::loadMap(const char* name)
 	FILE* fp = nullptr;
 	fopen_s(&fp, name, "rb");
 	if (fp == nullptr) {
-		success = false;
+		printf("Unable to open map %s\n", name);
+		return false;
 	}
+
+	gMap.maxX = 0;
+	gMap.maxY = 0;
 
 	//chay vong lap de doc du lieu
 	for (int i = 0; i < MAX_MAP_Y; i++) {
@@ -55,58 +61,35 @@ bool GameMap::loadMap(const char* name)
 	return success;
 }
 
-bool GameMap::loadTilesNormal(SDL_Renderer* screen)
+//load tile cua 1 mua, vd folder = "normal_tiles"
+bool GameMap::loadTiles(SDL_Renderer* screen, const char* folder)
 {
 	bool success = true;
-	char fileImg[35];
+	char fileImg[128];
 	FILE* fp = nullptr;
 	for (int i = 0; i < MAX_TILES; i++)
 	{
-		sprintf_s(fileImg, "Materials/Maps/normal_tiles/%d.png", i);
+		sprintf_s(fileImg, "Materials/Maps/%s/%d.png", folder, i);
 		fopen_s(&fp, fileImg, "rb");
 		if (fp == nullptr) {
+			//khong co file tile nay -> giai phong tile cu (neu co)
+			gTileMap[i].clean();
 			continue;
 		}
 		fclose(fp);
-		gTileMap[i].loadFromFile(fileImg, screen);
+		fp = nullptr;
+		if (!gTileMap[i].loadFromFile(fileImg, screen)) {
+			success = false;
+		}
 	}
 	return success;
 }
 
-bool GameMap::loadTilesAutumn(SDL_Renderer* screen)
+void GameMap::clean()
 {
-	bool success = true;
-	char fileImg[35];
-	FILE* fp = nullptr;
-	for (int i = 0; i < MAX_TILES; i++)
-	{
-		sprintf_s(fileImg, "Materials/Maps/autumn_tiles/%d.png", i);
-		fopen_s(&fp, fileImg, "rb");
-		if (fp == nullptr) {
-			continue;
-		}
-		fclose(fp);
-		gTileMap[i].loadFromFile(fileImg, screen);
+	for (int i = 0; i < MAX_TILES; i++) {
+		gTileMap[i].clean();
 	}
-	return success;
-}
-
-bool GameMap::loadTilesWinter(SDL_Renderer* screen)
-{
-	bool success = true;
-	char fileImg[35];
-	FILE* fp = nullptr;
-	for (int i = 0; i < MAX_TILES; i++)
-	{
-		sprintf_s(fileImg, "Materials/Maps/winter_tiles/%d.png", i);
-		fopen_s(&fp, fileImg, "rb");
-		if (fp == nullptr) {
-			continue;
-		}
-		fclose(fp);
-		gTileMap[i].loadFromFile(fileImg, screen);
-	}
-	return success;
 }
 
 void GameMap::drawMap(SDL_Renderer* screen)

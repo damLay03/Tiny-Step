@@ -2,6 +2,7 @@
 
 Player::Player()
 {
+	inputType = { 0, 0, 0 };
 	reset();
 }
 
@@ -16,60 +17,67 @@ void Player::reset()
 	yVal = 0;
 	xPos = 0;
 	yPos = 288;
-	widthFrame = 0;
-	heightFrame = 0;
 	frame = 0;
 	status = RUN;
+	inputType = { 0, 0, 0 };
 	count = 0;
 	onGround = false;
 	mapX = 0;
 	mapY = 0;
-	loadedStatus = -1;
 	anim_timer.start();
+	updateSheet();
 }
 
-bool Player::loadFromFile(std::string path, SDL_Renderer* screen)
+bool Player::loadMedia(SDL_Renderer* screen)
 {
-	bool ret = Texture::loadFromFile(path, screen);
-	loadedStatus = ret ? status : -1;
-	if (ret) {
-		if (status == RUN || status == ATTACK){ widthFrame = rect.w / SIX_FRAME; }
-		else if (status == JUMP) { widthFrame = rect.w / TWO_FRAME; }
-		heightFrame = rect.h;
+	bool success = true;
+	if (!sheets[RUN].loadFromFile("Materials/Textures/Player/Meo_Run.png", screen)) { success = false; }
+	if (!sheets[JUMP].loadFromFile("Materials/Textures/Player/Meo_Jump.png", screen)) { success = false; }
+	if (!sheets[ATTACK].loadFromFile("Materials/Textures/Player/Meo_Attack.png", screen)) { success = false; }
+	updateSheet();
+	return success;
+}
+
+void Player::clean()
+{
+	for (int i = 0; i < STATUS_COUNT; i++) {
+		sheets[i].clean();
 	}
+	Texture::clean();
+}
+
+void Player::updateSheet()
+{
+	const Texture& sheet = sheets[status];
+	int frameCount = (status == JUMP) ? TWO_FRAME : SIX_FRAME;
+	widthFrame = sheet.getWidth() / frameCount;
+	heightFrame = sheet.getHeight();
 	setClips();
-	return ret;
+	if (frame >= frameCount) {
+		frame = frameCount - 1;
+	}
 }
 
 void Player::setClips()
 {
 	if (widthFrame > 0 && heightFrame > 0) {
-		if (status == RUN || status == ATTACK) {
-			for (int i = 0; i < SIX_FRAME; i++)
-			{
-				frameClip[i].x = i * widthFrame;
-				frameClip[i].y = 0;
-				frameClip[i].w = widthFrame;
-				frameClip[i].h = heightFrame;
-			}
+		int frameCount = (status == JUMP) ? TWO_FRAME : SIX_FRAME;
+		for (int i = 0; i < frameCount; i++)
+		{
+			frameClip[i].x = i * widthFrame;
+			frameClip[i].y = 0;
+			frameClip[i].w = widthFrame;
+			frameClip[i].h = heightFrame;
 		}
-		else if (status == JUMP) {
-			for (int i = 0; i < TWO_FRAME; i++)
-			{
-				frameClip[i].x = i * widthFrame;
-				frameClip[i].y = 0;
-				frameClip[i].w = widthFrame;
-				frameClip[i].h = heightFrame;
-			}
-		}
-
 	}
 }
 
 void Player::show(SDL_Renderer* des)
 {
+	//doi sprite sheet theo trang thai (khong load lai file)
+	updateSheet();
+
 	if (status == RUN) {
-		if (loadedStatus != RUN) { loadFromFile("Materials/Textures/Player/Meo_Run.png", des); }
 		if (anim_timer.get_ticks() >= ANIM_DELAY) {
 			frame++;
 			if (frame >= SIX_FRAME) {
@@ -79,11 +87,9 @@ void Player::show(SDL_Renderer* des)
 		}
 	}
 	else if (status == JUMP) {
-		if (loadedStatus != JUMP) { loadFromFile("Materials/Textures/Player/Meo_Jump.png", des); }
 		frame = yVal < 0 ? 0 : 1;
 	}
 	else if (status == ATTACK) {
-		if (loadedStatus != ATTACK) { loadFromFile("Materials/Textures/Player/Meo_Attack.png", des); }
 		if (anim_timer.get_ticks() >= ANIM_DELAY) {
 			frame++;
 			if (frame >= SIX_FRAME) {
@@ -96,7 +102,7 @@ void Player::show(SDL_Renderer* des)
 	rect.y = yPos - mapY;
 	SDL_Rect* currentClip = &frameClip[frame];
 	SDL_Rect renderQuad = { rect.x, rect.y, widthFrame, heightFrame };
-	SDL_RenderCopy(des, mTexture, currentClip, &renderQuad);
+	SDL_RenderCopy(des, sheets[status].getObject(), currentClip, &renderQuad);
 }
 
 void Player::handleInputAction(SDL_Event events, SDL_Renderer* screen)
@@ -153,8 +159,10 @@ void Player::doPlayer(Map& mapData)
 	}
 
 	//xu li tan cong
-	if (inputType.attack == 1 && onGround) {
+	if (inputType.attack == 1 && onGround && status != ATTACK) {
 		status = ATTACK;
+		frame = 0;
+		anim_timer.start();
 	}
 	if (status == ATTACK && frame == SIX_FRAME - 1 && onGround) {
 		status = RUN;

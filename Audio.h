@@ -19,4 +19,5 @@ public:
     bool load(const std::string& path, AudioType type);
     void play(int loops = 0);
     void stop();
+    void free();
 };

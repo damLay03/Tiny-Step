@@ -6,6 +6,8 @@ Text::Text()
 	textColor.g = 255;
 	textColor.b = 255;
 	texture = nullptr;
+	width = 0;
+	height = 0;
 }
 
 Text::~Text()
@@ -46,7 +48,7 @@ void Text::setColor(Uint8 red, Uint8 green, Uint8 blue)
 void Text::setColor(int type)
 {
 	if (type == WHITE_TEXT) {
-		SDL_Color color = { 255, 255, 255 };
+		SDL_Color color = { 255, 255, 255, 255 };
 		textColor = color;
 	}
 }

@@ -7,10 +7,13 @@
 #include <string>
 #include <vector>
 #include <random>
+#include <algorithm>
+#include <cstdio>
 
-static SDL_Window* gWindow = NULL;
-static SDL_Renderer* gRenderer = NULL;
-static SDL_Event gEvent;
+//khai bao extern: chi co 1 ban duy nhat, dinh nghia trong GameConfig.cpp
+extern SDL_Window* gWindow;
+extern SDL_Renderer* gRenderer;
+extern SDL_Event gEvent;
 
 //screen
 const int FRAME_PER_SECOND = 60; //fps
@@ -32,6 +35,9 @@ const int RENDER_DRAW_COLOR = 0xFF;
 #define MAX_MAP_Y 11
 #define MAX_TILES 10
 #define BLANK_TILE 0
+
+//va cham pixel: pixel co alpha lon hon nguong nay moi tinh la co mau
+#define ALPHA_THRESHOLD 100
 
 //environment
 #define CHANGE_TIME 2000

@@ -28,6 +28,34 @@ Audio gAudio;
 std::vector<Background*> backgroundList;
 std::vector<Obstacle*> obstacleList;
 
+//va cham theo pixel: chi tinh la cham khi pixel co mau cua 2 anh de len nhau
+//aRect/bRect: vi tri tren man hinh, aClip/bClip: frame dang hien thi trong sprite sheet
+bool checkPixelCollision(const Texture& a, const SDL_Rect& aRect, const SDL_Rect& aClip,
+	const Texture& b, const SDL_Rect& bRect, const SDL_Rect& bClip)
+{
+	//buoc 1: hinh chu nhat khong cham nhau thi chac chan khong va cham
+	if (!SDLCommonFunc::checkCollision(aRect, bRect)) {
+		return false;
+	}
+
+	//buoc 2: chi xet phan giao nhau cua 2 hinh chu nhat
+	int left = std::max(aRect.x, bRect.x);
+	int right = std::min(aRect.x + aRect.w, bRect.x + bRect.w);
+	int top = std::max(aRect.y, bRect.y);
+	int bottom = std::min(aRect.y + aRect.h, bRect.y + bRect.h);
+
+	for (int y = top; y < bottom; y++) {
+		for (int x = left; x < right; x++) {
+			bool aSolid = a.isOpaque(aClip.x + (x - aRect.x), aClip.y + (y - aRect.y));
+			bool bSolid = b.isOpaque(bClip.x + (x - bRect.x), bClip.y + (y - bRect.y));
+			if (aSolid && bSolid) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 
 bool init() {
 	bool success = true;
@@ -181,7 +209,7 @@ bool loadMedia() {
 	}
 
 	//load player
-	if (!gPlayer.loadFromFile("Materials/Textures/Player/Meo_Run.png", gRenderer)) {
+	if (!gPlayer.loadMedia(gRenderer)) {
 		printf("load player");
 		success = false;
 	}
@@ -209,11 +237,17 @@ void close() {
 	}
 	gText.clean();
 
+	//giai phong am thanh (truoc khi dong audio)
+	gMusic.stop();
+	gMusic.free();
+	gAudio.free();
+
 	//giai phong texture
 	NBackground.clean();
 	ABackground.clean();
 	WBackground.clean();
 	gPlayer.clean();
+	gMap.clean();
 
 	//giai phong cua so
 	SDL_DestroyRenderer(gRenderer);
@@ -233,9 +267,13 @@ int main(int argc, char* argv[])
 {
 	if (!init()) {
 		printf("Unable to initialize\n");
+		close();
+		return -1;
 	}
 	if (!loadMedia()) {
 		printf("Unable to load media\n");
+		close();
+		return -1;
 	}
 
 	//season cua tile map dang load (-1 = chua load)
@@ -287,7 +325,7 @@ int main(int argc, char* argv[])
 
 				//load normal tiles
 				if (loadedSeason != 1) {
-					gMap.loadTilesNormal(gRenderer);
+					gMap.loadTiles(gRenderer, "normal_tiles");
 					loadedSeason = 1;
 				}
 
@@ -301,7 +339,7 @@ int main(int argc, char* argv[])
 
 				//load autumn tiles
 				if (loadedSeason != 2) {
-					gMap.loadTilesAutumn(gRenderer);
+					gMap.loadTiles(gRenderer, "autumn_tiles");
 					loadedSeason = 2;
 				}
 
@@ -310,17 +348,12 @@ int main(int argc, char* argv[])
 					spawnObstacle(obstacleList, 2);
 					lastSpawnTime = gameTimer.get_ticks();
 				}
-
-				//tao threat vo han
-				if (gameTimer.get_ticks() - lastSpawnTime >= spawnInterval) {
-					lastSpawnTime = gameTimer.get_ticks();
-				}
 			}
 			else if (backgroundList[bgIndex] == &WBackground) {
 
 				//load winter tiles
 				if (loadedSeason != 3) {
-					gMap.loadTilesWinter(gRenderer);
+					gMap.loadTiles(gRenderer, "winter_tiles");
 					loadedSeason = 3;
 				}
 
@@ -344,7 +377,7 @@ int main(int argc, char* argv[])
 			gMap.drawMap(gRenderer);
 
 			//chay obstacle
-			for (int i = 0; i < obstacleList.size(); i++)
+			for (int i = 0; i < (int)obstacleList.size(); i++)
 			{
 				Obstacle* gObstacle = obstacleList.at(i);
 				if (gObstacle != nullptr) {
@@ -368,8 +401,10 @@ int main(int argc, char* argv[])
 					pRect.w = gPlayer.getWidthFrame();
 					pRect.h = gPlayer.getHeightFrame();
 
-					//xet va cham
-					bool col = SDLCommonFunc::checkCollision(pRect, tRect);
+					//xet va cham theo pixel (bo qua phan trong suot cua anh)
+					bool col = checkPixelCollision(
+						gPlayer.getSheet(), pRect, gPlayer.getCurrentClip(),
+						*gObstacle, tRect, gObstacle->getCurrentClip());
 
 					//khong va cham
 					if (gObstacle->getCreature() != DINO) {
@@ -400,7 +435,7 @@ int main(int argc, char* argv[])
 			gText.setColor(Text::WHITE_TEXT);
 			gText.setText(score_text);
 			gText.loadFromRenderText(fontTime, gRenderer);
-			gText.RenderText(gRenderer, (SCREEN_WIDTH - score_text.size()) / 2, 15);
+			gText.RenderText(gRenderer, (SCREEN_WIDTH - gText.getWidth()) / 2, 15);
 
 			//tang do kho
 			if (score % 500 == 0 && spawnInterval > minSpawnInterval) {
@@ -422,7 +457,7 @@ int main(int argc, char* argv[])
 			gText.setColor(Text::WHITE_TEXT);
 			gText.setText("Game Over! Press SPACE to restart");
 			gText.loadFromRenderText(fontTime, gRenderer);
-			gText.RenderText(gRenderer, SCREEN_WIDTH / 2 - 150, SCREEN_HEIGHT / 2);
+			gText.RenderText(gRenderer, (SCREEN_WIDTH - gText.getWidth()) / 2, SCREEN_HEIGHT / 2);
 
 			SDL_RenderPresent(gRenderer);
 

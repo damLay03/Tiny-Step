@@ -4,10 +4,11 @@
 #include "Texture.h"
 #include "Timer.h"
 
-enum status {
+enum PlayerStatus {
 	RUN,
 	JUMP,
-	ATTACK
+	ATTACK,
+	STATUS_COUNT
 };
 
 class Player : public Texture
@@ -16,7 +17,8 @@ public:
 	Player();
 	~Player();
 	void reset();
-	bool loadFromFile(std::string path, SDL_Renderer* screen);
+	bool loadMedia(SDL_Renderer* screen);
+	void clean();
 	void setClips();
 	void show(SDL_Renderer* des);
 	void handleInputAction(SDL_Event events, SDL_Renderer* screen);
@@ -33,7 +35,17 @@ public:
 	float getYVal() const { return yVal; }
 	int getStatus() const { return status; }
 
+	//sprite sheet va frame dang hien thi (dung cho va cham pixel)
+	const Texture& getSheet() const { return sheets[status]; }
+	SDL_Rect getCurrentClip() const { return frameClip[frame]; }
+
 private:
+
+	//cap nhat kich thuoc frame theo sprite sheet cua trang thai hien tai
+	void updateSheet();
+
+	//3 sprite sheet (chay, nhay, tan cong) duoc load 1 lan duy nhat
+	Texture sheets[STATUS_COUNT];
 
 	//toc do cua nhan vat
 	float xVal;
@@ -51,7 +63,7 @@ private:
 	SDL_Rect frameClip[SIX_FRAME];
 
 	//trang thai cua nhan vat
-	status status;
+	PlayerStatus status;
 
 	//hanh dong
 	Input inputType;
@@ -71,7 +83,4 @@ private:
 
 	//chuyen dong
 	ImpTimer anim_timer;
-
-	//trang thai ung voi texture dang load (-1 = chua load)
-	int loadedStatus;
 };
